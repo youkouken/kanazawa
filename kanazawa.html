@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小比小迪金澤冬季旅行 ❄️</title>
+    
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="apple-touch-icon" href="favicon.png">
+
+    <style>
+        :root {
+            --primary-color: #ff9a9e;
+            --primary-dark: #ff6b6b;
+            --bg-color: #fecfef;
+            --text-color: #5d4037;
+            --white: #ffffff;
+            --shadow: 0 4px 12px rgba(255, 105, 180, 0.15);
+            --map-btn: #4285F4;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #fff5f7;
+            background-image: radial-gradient(#ffeef2 2px, transparent 2px);
+            background-size: 20px 20px;
+            color: var(--text-color);
+            margin: 0;
+            padding-bottom: 90px;
+        }
+
+        /* Header */
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 15px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            border-bottom: 1px solid #ffe0e6;
+        }
+
+        header h1 {
+            font-size: 1.1rem; /* 字體稍微調小一點以容納長標題 */
+            color: var(--primary-dark);
+            margin: 0;
+            font-weight: bold;
+        }
+
+        header img {
+            width: 32px;
+            height: 32px;
+            border-radius: 5px; /* 稍微圓角 */
+        }
+
+        /* Container */
+        .container {
+            padding: 20px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Date Header */
+        .date-header {
+            background: var(--primary-dark);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            display: inline-block;
+            font-weight: bold;
+            font-size: 0.9rem;
+            margin: 25px 0 15px 0;
+            box-shadow: 0 2px 5px rgba(255, 107, 107, 0.3);
+        }
+
+        /* Timeline Item (Card) */
+        .item-card {
+            background: white;
+            border-radius: 16px;
+            margin-bottom: 15px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            transition: transform 0.2s;
+            border: 1px solid white;
+        }
+
+        .item-header {
+            padding: 15px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .item-time {
+            font-weight: 700;
+            color: var(--primary-dark);
+            font-size: 0.9rem;
+            min-width: 45px;
+            padding-top: 2px;
+        }
+
+        .item-summary {
+            flex: 1;
+        }
+
+        .item-title {
+            font-weight: bold;
+            font-size: 1rem;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .item-desc-short {
+            font-size: 0.85rem;
+            color: #888;
+        }
+
+        /* Tag Styles */
+        .tag {
+            font-size: 0.7rem;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-weight: normal;
+            white-space: nowrap;
+        }
+        .tag.food { background: #fff3cd; color: #856404; }
+        .tag.spot { background: #d4edda; color: #155724; }
+        .tag.transport { background: #e2e3e5; color: #383d41; }
+
+        /* Expand Icon */
+        .expand-icon {
+            color: #ccc;
+            transition: transform 0.3s;
+        }
+        .item-card.expanded .expand-icon {
+            transform: rotate(180deg);
+        }
+
+        /* Detailed Content (Hidden by default) */
+        .item-details {
+            max-height: 0;
+            overflow: hidden;
+            background: #fffbfb;
+            border-top: 1px solid #f0f0f0;
+            transition: max-height 0.3s ease-out;
+        }
+
+        .item-card.expanded .item-details {
+            max-height: 800px; /* 增加高度以免內容被切掉 */
+        }
+
+        .details-inner {
+            padding: 15px;
+        }
+
+        /* Japanese Name & Yomikata */
+        .jp-name {
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+            color: var(--text-color);
+            font-weight: bold;
+        }
+        ruby rt {
+            color: var(--primary-dark);
+            font-size: 0.6em;
+        }
+
+        /* Info Grid */
+        .info-row {
+            display: flex;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+        .info-label {
+            color: #999;
+            width: 70px;
+            flex-shrink: 0;
+        }
+        .info-value {
+            color: #333;
+        }
+
+        /* Map Button */
+        .map-btn {
+            display: block;
+            width: 100%;
+            background-color: white;
+            color: var(--map-btn);
+            border: 1px solid var(--map-btn);
+            padding: 12px;
+            text-align: center;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: bold;
+            margin-top: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: background 0.2s;
+        }
+        .map-btn:active {
+            background-color: #f0f7ff;
+        }
+
+        /* Bottom Nav */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            border-top: 1px solid #eee;
+            z-index: 1000;
+        }
+        .nav-item {
+            text-align: center;
+            color: #bbb;
+            font-size: 0.75rem;
+            flex: 1;
+            cursor: pointer;
+        }
+        .nav-item.active { color: var(--primary-dark); }
+        .nav-icon { display: block; font-size: 1.4rem; margin-bottom: 2px; }
+
+        .hidden { display: none; }
+        
+        /* Weather Widget Styles */
+        .weather-container { text-align: center; padding: 20px; }
+        .weather-card {
+            background: linear-gradient(135deg, #ff9a9e, #fecfef);
+            color: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+        }
+        .temp-big { font-size: 4rem; font-weight: bold; }
+        .tips-card { background: white; padding: 20px; border-radius: 15px; text-align: left; line-height: 1.6; }
+    </style>
+</head>
+<body>
+
+<header>
+    <img src="favicon.png" alt="icon" onerror="this.style.display='none'">
+    <h1>小比小迪金澤冬季旅行</h1>
+</header>
+
+<main class="container">
+    
+    <div id="itinerary-view">
+        </div>
+
+    <div id="weather-view" class="hidden">
+        <div class="weather-container">
+            <div class="weather-card">
+                <div style="font-size: 3rem; margin-bottom:10px;" id="w-icon">⏳</div>
+                <div class="temp-big" id="w-temp">--°</div>
+                <div id="w-desc">讀取中...</div>
+                <div style="margin-top:10px; opacity:0.8; font-size:0.9rem;">現在的金澤</div>
+            </div>
+            
+            <div class="tips-card">
+                <h3 style="color:var(--primary-dark); margin-bottom:10px;">🧣 穿搭與提醒</h3>
+                <p>❄️ <b>金澤市區：</b><br>非常容易下雨或濕雪。務必穿著<b>防水防滑靴</b>。帆布鞋絕對不行。</p>
+                <hr style="border:0; border-top:1px dashed #eee; margin:15px 0;">
+                <p>☃️ <b>白川鄉：</b><br>積雪很深，氣溫零下。建議戴帽子、手套，並穿發熱衣。</p>
+            </div>
+            
+            <button onclick="fetchWeather()" style="margin-top:20px; background:white; border:none; padding:10px 20px; border-radius:20px; color:#888; font-weight:bold; box-shadow:0 2px 5px rgba(0,0,0,0.1);">重整天氣</button>
+        </div>
+    </div>
+
+</main>
+
+<nav class="bottom-nav">
+    <div class="nav-item active" onclick="switchView('itinerary', this)">
+        <span class="nav-icon">📅</span>行程
+    </div>
+    <div class="nav-item" onclick="switchView('weather', this)">
+        <span class="nav-icon">🌤️</span>天氣
+    </div>
+</nav>
+
+<script>
+    // --- Data: 完整行程資料庫 ---
+    const tripData = [
+        {
+            date: "1/4 (日)",
+            items: [
+                {
+                    time: "14:00",
+                    title: "抵達金澤站",
+                    type: "transport",
+                    summary: "鼓門拍照 & 寄放行李",
+                    jpName: "金沢駅",
+                    jpRuby: "かなざわえき",
+                    desc: "金澤的玄關。必拍東口的「鼓門」與玻璃巨蛋「款待圓頂」。",
+                    hours: "全日開放",
+                    mapQuery: "金沢駅 鼓門"
+                },
+                {
+                    time: "14:30",
+                    title: "遲午餐：Mori Mori 壽司",
+                    type: "food",
+                    summary: "金澤必吃迴轉壽司",
+                    jpName: "もりもり寿し 金沢駅前店",
+                    jpRuby: "もりもりずし",
+                    desc: "位於 Forus 6樓。下午時段排隊人潮較少。必點「三點盛」和「能登牛握壽司」。",
+                    hours: "11:00 - 22:00",
+                    mapQuery: "もりもり寿し 金沢駅前店"
+                },
+                {
+                    time: "15:30",
+                    title: "Check-in",
+                    type: "transport",
+                    summary: "Mystays Premier Hotel",
+                    jpName: "ホテルマイステイズプレミア金沢",
+                    jpRuby: "ホテルマイステイズプレミアかなざわ",
+                    desc: "位於金澤站西口，走路約 5 分鐘。房間寬敞舒適。",
+                    hours: "Check-in: 15:00",
+                    mapQuery: "HOTEL MYSTAYS Premier Kanazawa"
+                },
+                {
+                    time: "17:00",
+                    title: "東茶屋街 (黃昏)",
+                    type: "spot",
+                    summary: "古都風情散步",
+                    jpName: "ひがし茶屋街",
+                    jpRuby: "ひがしちゃやがい",
+                    desc: "保留江戶時代風貌的茶屋街。傍晚店鋪雖關，但點燈後的氣氛非常美。",
+                    hours: "街道全日 (店鋪約17:00關)",
+                    mapQuery: "ひがし茶屋街"
+                },
+                {
+                    time: "20:30",
+                    title: "石川縣廳觀景台",
+                    type: "spot",
+                    summary: "免費 360 度夜景",
+                    jpName: "石川県庁 展望ロビー",
+                    jpRuby: "いしかわけんちょう てんぼうロビー",
+                    desc: "位於 19 樓的免費觀景台，可以俯瞰金澤港和市區夜景。",
+                    hours: "開放至 20:00 (或是21:00)",
+                    mapQuery: "石川県庁 展望ロビー"
+                }
+            ]
+        },
+        {
+            date: "1/5 (一)",
+            items: [
+                {
+                    time: "11:30",
+                    title: "金澤站午餐",
+                    type: "food",
+                    summary: "GoGo 咖哩 / 8番拉麵",
+                    jpName: "金沢駅",
+                    jpRuby: "かなざわえき",
+                    desc: "出發去白川鄉前請務必吃飽。推薦車站內「Anto」的美食街。",
+                    hours: "10:00 - 22:00",
+                    mapQuery: "金沢駅 あんと"
+                },
+                {
+                    time: "12:50",
+                    title: "巴士出發 (往白川鄉)",
+                    type: "transport",
+                    summary: "⚠️ 需提前預約",
+                    jpName: "金沢駅西口 巴士站",
+                    jpRuby: "かなざわえき にしぐち バス",
+                    desc: "請確認車票上的乘車月台。車程約 1 小時 15 分。",
+                    hours: "12:50 發車",
+                    mapQuery: "金沢駅西口 バスターミナル"
+                },
+                {
+                    time: "14:10",
+                    title: "白川鄉 合掌村",
+                    type: "spot",
+                    summary: "世界遺產雪景",
+                    jpName: "白川郷",
+                    jpRuby: "しらかわごう",
+                    desc: "抵達後建議先搭接駁車去「城山展望台」拍全景，再逛村落。",
+                    hours: "全日開放",
+                    mapQuery: "白川郷 バスターミナル"
+                },
+                {
+                    time: "16:30",
+                    title: "巴士回程 (往金澤)",
+                    type: "transport",
+                    summary: "⚠️ 準時發車",
+                    jpName: "白川郷 バスターミナル",
+                    jpRuby: "しらかわごう バスターミナル",
+                    desc: "請勿遲到，末班車人多。",
+                    hours: "16:30 發車",
+                    mapQuery: "白川郷 バスターミナル"
+                }
+            ]
+        },
+        {
+            date: "1/6 (二)",
+            items: [
+                {
+                    time: "11:30",
+                    title: "午餐：Turban Curry",
+                    type: "food",
+                    summary: "老字號金澤咖哩",
+                    jpName: "ターバンカレー 本店",
+                    jpRuby: "ターバンカレー ほんてん",
+                    desc: "位於香林坊附近，濃郁黑咖哩配豬排。",
+                    hours: "11:00 - 15:00",
+                    mapQuery: "ターバンカレー 本店"
+                },
+                {
+                    time: "13:30",
+                    title: "21世紀美術館",
+                    type: "spot",
+                    summary: "Pass Day 1 / 網美泳池",
+                    jpName: "金沢21世紀美術館",
+                    jpRuby: "かなざわ21せいきびじゅつかん",
+                    desc: "必看戶外「Wrapping」作品和「泳池」(地下需預約)。",
+                    hours: "10:00 - 18:00",
+                    mapQuery: "金沢21世紀美術館"
+                },
+                {
+                    time: "15:00",
+                    title: "鈴木大拙館",
+                    type: "spot",
+                    summary: "水鏡之庭 / 禪意建築",
+                    jpName: "鈴木大拙館",
+                    jpRuby: "すずきだいせつかん",
+                    desc: "建築師谷口吉生的傑作，非常安靜美麗的地方。",
+                    hours: "09:30 - 17:00",
+                    mapQuery: "鈴木大拙館"
+                },
+                {
+                    time: "16:00",
+                    title: "下午茶：Patisserie OFUKU",
+                    type: "food",
+                    summary: "和洋折衷甜點",
+                    jpName: "パティスリー オフク",
+                    jpRuby: "パティスリー オフク",
+                    desc: "就在美術館附近，將傳統和菓子元素融入法式甜點。",
+                    hours: "10:00 - 18:00",
+                    mapQuery: "パティスリー オフク"
+                },
+                {
+                    time: "18:30",
+                    title: "晚餐：木倉町 / 片町",
+                    type: "food",
+                    summary: "居酒屋街",
+                    jpName: "木倉町",
+                    jpRuby: "きぐらまち",
+                    desc: "充滿燈籠的復古街道，很多好吃的居酒屋 (如：Itaru)。",
+                    hours: "17:30 - 深夜",
+                    mapQuery: "木倉町 金沢"
+                }
+            ]
+        },
+        {
+            date: "1/7 (三)",
+            items: [
+                {
+                    time: "11:30",
+                    title: "午餐：近江町市場",
+                    type: "food",
+                    summary: "海鮮丼 / 邊走邊吃",
+                    jpName: "近江町市場",
+                    jpRuby: "おうみちょういちば",
+                    desc: "金澤的廚房。推薦「山さん寿司」的豪華海鮮丼。",
+                    hours: "09:00 - 17:00",
+                    mapQuery: "近江町市場"
+                },
+                {
+                    time: "13:30",
+                    title: "兼六園 & 金澤城",
+                    type: "spot",
+                    summary: "Pass Day 2 / 日本三大名園",
+                    jpName: "兼六園",
+                    jpRuby: "けんろくえん",
+                    desc: "冬天必看為了防雪而架設的「雪吊」松樹絕景。",
+                    hours: "08:00 - 17:00",
+                    mapQuery: "兼六園 桂坂口"
+                },
+                {
+                    time: "15:30",
+                    title: "下午茶：Le Musée de H",
+                    type: "food",
+                    summary: "大師級甜點",
+                    jpName: "ル ミュゼ ドゥ アッシュ",
+                    jpRuby: "ル ミュゼ ドゥ アッシュ",
+                    desc: "位於縣立美術館內。辻口博啓大師的店，落地窗景很美。",
+                    hours: "10:00 - 18:00",
+                    mapQuery: "ル ミュゼ ドゥ アッシュ KANAZAWA"
+                },
+                {
+                    time: "17:00",
+                    title: "國立工藝館",
+                    type: "spot",
+                    summary: "復古紅磚建築",
+                    jpName: "国立工芸館",
+                    jpRuby: "こくりつこうげいかん",
+                    desc: "就在甜點店旁邊，建築本身非常適合拍照。",
+                    hours: "09:30 - 17:30",
+                    mapQuery: "国立工芸館"
+                }
+            ]
+        },
+        {
+            date: "1/8 (四)",
+            items: [
+                {
+                    time: "11:00",
+                    title: "Check-out",
+                    type: "transport",
+                    summary: "寄放行李",
+                    jpName: "金沢駅 コインロッカー",
+                    jpRuby: "コインロッカー",
+                    desc: "建議將行李寄放在金澤站的置物櫃，方便最後移動。",
+                    hours: "-",
+                    mapQuery: "金沢駅"
+                },
+                {
+                    time: "11:30",
+                    title: "午餐：燒肉 有牛",
+                    type: "food",
+                    summary: "能登牛燒肉",
+                    jpName: "焼肉 有牛",
+                    jpRuby: "やきにく ありぎゅう",
+                    desc: "位於西口。可以悠閒享受能登牛午餐定食。",
+                    hours: "11:30 - 14:00",
+                    mapQuery: "焼肉 有牛 金沢駅前店"
+                },
+                {
+                    time: "13:30",
+                    title: "最後衝刺：Anto",
+                    type: "spot",
+                    summary: "買伴手禮",
+                    jpName: "金沢百番街 あんと",
+                    jpRuby: "かなざわひゃくばんがい あんと",
+                    desc: "買金箔蛋糕、加賀棒茶、豆箱。記得買火車便當。",
+                    hours: "08:30 - 20:00",
+                    mapQuery: "金沢百番街 あんと"
+                },
+                {
+                    time: "16:54",
+                    title: "搭乘雷鳥號",
+                    type: "transport",
+                    summary: "回大阪",
+                    jpName: "サンダーバード",
+                    jpRuby: "サンダーバード",
+                    desc: "車程約 2.5 小時 (需在敦賀轉乘)。",
+                    hours: "16:54 發車",
+                    mapQuery: "金沢駅"
+                }
+            ]
+        }
+    ];
+
+    // --- Render Logic ---
+    function renderItinerary() {
+        const container = document.getElementById('itinerary-view');
+        let html = '';
+
+        tripData.forEach(day => {
+            html += `<div class="date-header">${day.date}</div>`;
+            day.items.forEach((item, index) => {
+                let tagClass = 'transport';
+                let tagName = '交通';
+                if(item.type === 'food') { tagClass = 'food'; tagName = '美食'; }
+                if(item.type === 'spot') { tagClass = 'spot'; tagName = '景點'; }
+
+                // Google Map Universal Link (更穩定的格式)
+                const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.mapQuery)}`;
+
+                html += `
+                <div class="item-card" onclick="toggleCard(this)">
+                    <div class="item-header">
+                        <div class="item-time">${item.time}</div>
+                        <div class="item-summary">
+                            <div class="item-title">
+                                ${item.title} 
+                                <span class="tag ${tagClass}">${tagName}</span>
+                            </div>
+                            <div class="item-desc-short">${item.summary}</div>
+                        </div>
+                        <div class="expand-icon">▼</div>
+                    </div>
+                    <div class="item-details">
+                        <div class="details-inner">
+                            <div class="jp-name">
+                                <ruby>${item.jpName}<rt>${item.jpRuby}</rt></ruby>
+                            </div>
+                            
+                            <div class="info-row">
+                                <div class="info-label">介紹</div>
+                                <div class="info-value">${item.desc}</div>
+                            </div>
+                            
+                            <div class="info-row">
+                                <div class="info-label">時間</div>
+                                <div class="info-value">${item.hours}</div>
+                            </div>
+
+                            <a href="${mapUrl}" target="_blank" class="map-btn">
+                                📍 開啟 Google Maps 導航
+                            </a>
+                        </div>
+                    </div>
+                </div>`;
+            });
+        });
+
+        container.innerHTML = html;
+    }
+
+    // --- Interactions ---
+    function toggleCard(card) {
+        // 點擊時，關閉其他已展開的卡片，讓畫面保持乾淨
+        document.querySelectorAll('.item-card').forEach(c => {
+            if(c !== card) c.classList.remove('expanded');
+        });
+        
+        card.classList.toggle('expanded');
+    }
+
+    function switchView(viewName, navEl) {
+        document.getElementById('itinerary-view').classList.add('hidden');
+        document.getElementById('weather-view').classList.add('hidden');
+        document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+
+        document.getElementById(viewName + '-view').classList.remove('hidden');
+        navEl.classList.add('active');
+
+        if(viewName === 'weather') fetchWeather();
+    }
+
+    // --- Weather API ---
+    async function fetchWeather() {
+        const elTemp = document.getElementById('w-temp');
+        const elDesc = document.getElementById('w-desc');
+        const elIcon = document.getElementById('w-icon');
+        
+        elDesc.innerText = "更新中...";
+        
+        try {
+            // 金澤座標
+            const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=36.5613&longitude=136.6562&current_weather=true&timezone=Asia%2FTokyo');
+            const data = await res.json();
+            const w = data.current_weather;
+
+            elTemp.innerText = Math.round(w.temperature) + "°";
+            
+            // 天氣代碼轉換
+            let code = w.weathercode;
+            let icon = "☁️";
+            let text = "多雲";
+
+            if(code === 0) { icon = "☀️"; text = "晴朗"; }
+            else if(code <= 3) { icon = "⛅"; text = "多雲"; }
+            else if(code >= 45 && code <= 48) { icon = "🌫️"; text = "有霧"; }
+            else if(code >= 51 && code <= 67) { icon = "🌧️"; text = "有雨"; }
+            else if(code >= 71 && code <= 77) { icon = "❄️"; text = "下雪"; }
+            else if(code >= 80 && code <= 82) { icon = "🌦️"; text = "陣雨"; }
+            else if(code >= 85 && code <= 86) { icon = "🌨️"; text = "陣雪"; }
+            else if(code >= 95) { icon = "⛈️"; text = "雷雨"; }
+            
+            elIcon.innerText = icon;
+            elDesc.innerText = text;
+
+        } catch(e) {
+            elDesc.innerText = "無法取得";
+            elTemp.innerText = "--";
+        }
+    }
+
+    // Init
+    renderItinerary();
+</script>
+
+</body>
+</html>
